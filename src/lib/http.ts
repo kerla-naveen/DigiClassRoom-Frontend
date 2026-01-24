@@ -1,6 +1,14 @@
 import axios from "axios";
 
-const BASE_URL = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_BASE_URL) || 'http://localhost:3001';
+// Resolve API base URL precedence:
+// 1. `VITE_API_BASE_URL` (set in .env or environment)
+// 2. If running in development mode, `http://localhost:3001`
+// 3. Otherwise the stable production backend URL
+const viteEnv = typeof import.meta !== 'undefined' ? (import.meta as any).env : undefined;
+const envUrl = viteEnv?.VITE_API_BASE_URL;
+const isDev = viteEnv?.MODE === 'development';
+const DEFAULT_BACKEND = 'https://digiclassroom-backend.netlify.app';
+const BASE_URL = envUrl || (isDev ? 'http://localhost:3001' : DEFAULT_BACKEND);
 
 export const http = axios.create({
   baseURL: BASE_URL,

@@ -1,28 +1,33 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const API_BASE = env.VITE_API_BASE_URL || (mode === 'development' ? 'http://localhost:3001' : 'https://digiclassroom-backend.netlify.app');
+  // const isHttps = /^https:/i.test(API_BASE);
+
+  return {
   server: {
     host: "::",
     port: 8080,
     proxy: {
       '/api': {
-        target: 'http://localhost:3001',
+        target: API_BASE,
         changeOrigin: true,
-        secure: false,
+        secure: true,
       },
       '/healthcheck': {
-        target: 'http://localhost:3001',
+        target: API_BASE,
         changeOrigin: true,
-        secure: false,
+        secure: true,
       },
       '/upload': {
-        target: 'http://localhost:3001',
+        target: API_BASE,
         changeOrigin: true,
-        secure: false,
+        secure: true,
       }
     }
   },
@@ -32,4 +37,5 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-}));
+  };
+});
